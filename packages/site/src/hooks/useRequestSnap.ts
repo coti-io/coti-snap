@@ -2,14 +2,14 @@ import { useMetaMaskContext } from './MetamaskContext';
 import { useRequest } from './useRequest';
 import { defaultSnapOrigin } from '../config';
 import type { Snap } from '../types';
-import { shouldPreferLocalSnap } from '../utils/snap';
+import { isLocalSnap, shouldPreferLocalSnap } from '../utils/snap';
 
 /**
  * Utility hook to wrap the `wallet_requestSnaps` method.
  *
  * @param snapId - The requested Snap ID. Defaults to the snap ID specified in the
  * config.
- * @param version - The requested version.
+ * @param version - The requested local development version. MetaMask resolves published versions.
  * @returns The `wallet_requestSnaps` wrapper.
  */
 export const useRequestSnap = (
@@ -52,7 +52,7 @@ export const useRequestSnap = (
         snaps = (await request({
           method: 'wallet_requestSnaps',
           params: {
-            [snapId]: version ? { version } : {},
+            [snapId]: isLocalSnap(snapId) && version ? { version } : {},
           },
         })) as Record<string, Snap>;
       }
